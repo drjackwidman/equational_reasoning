@@ -1,163 +1,91 @@
-# Equational Reasoning in ∞-Categories (Agda Formalization)
-
-This repository contains a mechanization and experimental implementation of the equational calculus for ∞-categories described in the accompanying paper:
-
-> **Equational Reasoning in ∞-Categories**
-
-The goal of the project is to provide a constructive, machine-checkable framework for symbolic equational reasoning in higher categories, together with a normalization-based decision procedure for equality in the free model.
-
----
-
-## Overview
-
-This project develops a typed equational calculus for ∞-categories, together with a free model and normalization algorithm, and provides an Agda implementation of core components of this theory.
-
-The central idea is to treat an ∞-category as a model of a typed equational theory of higher-dimensional cells equipped with:
-
-- source and target maps  
-- identities  
-- higher-dimensional composition  
-- equational reasoning principles  
-
-The theory admits two interpretations:
-
-- **Strong mode:** equations are literal identities (yielding strict ω-categories).
-- **Weak mode:** equations are interpreted as equivalences (homotopies relative to boundary).
-
-The Agda code in this repository focuses primarily on the syntactic and algebraic side: free constructions, normalization, and decision procedures for equality of well-formed terms.
-
----
-
-## Main Contributions (Formalized)
-
-The repository formalizes key ideas from the paper:
-
-- A compact typed equational calculus for higher composition and identities.
-- Construction of free ∞-categorical models from stratified sets of generators.
-- A deterministic normalization procedure for well-typed terms.
-- A decision procedure for equality of closed terms in the free model.
-- Infrastructure for mechanized equational reasoning in higher categories.
-
-In the free model, equality is decided by computing normal forms and comparing them syntactically.
-
----
-
-## Repository Structure
-
-- **`code/EqOmega/`** — the Agda formalization (Cubical Agda); see `FreeKernel.agda` below.
-- **`rocq2/revisions/`** — a Rocq (Coq 8.15) formalization of the §4 decision procedure for equality in the **strict free model**, culminating in `free_cell_decidable` (Theorem 4.6). The proof is **complete and admit-free**: `Print Assumptions free_cell_decidable` reports only the three intended abstract generator parameters (`Generator`, `gen_dim`, `Generator_eq_dec`) — no `Admitted` and no extra axioms. Build chain (`_CoqProject`): `Syntax → Axioms → Meta → NormalForm → FreeModel → Model → Decidable`; build with `coqc -R . EqCat <file>.v` in that order (or `make`). See [`rocq2/revisions/DECIDABILITY_PROOF.md`](rocq2/revisions/DECIDABILITY_PROOF.md) for proof status and build/audit notes.
-
----
-
-## `FreeKernel.agda`
-
-This file contains the core implementation of:
-
-- the syntax of higher-dimensional terms
-- typing / well-formedness constraints
-- normalization rules
-- the kernel of the decision procedure for equality in the free ∞-category
-
-It encodes the rewriting system corresponding to the equational Horn theory described in the paper, including rules governing:
-
-- source/target behavior under composition
-- identities
-- globularity
-- exchange laws
-
----
-
-## The Equational Calculus
-
-The calculus treats higher cells as typed expressions with dimension annotations. The basic operations include:
-
-- `src`, `tgt` : source and target maps  
-- `id` : identity cells  
-- `◦ₖ` : k-dimensional composition  
-- equality as derivability in an equational Horn logic  
-
-The equational theory includes:
-
-- reflexivity, symmetry, transitivity, and congruence
-- globularity axioms
-- interaction laws between identities and composition
-
-These rules provide a symbolic calculus that can be interpreted either strictly (as equalities) or weakly (as equivalences / homotopies).
-
----
-
-## Free Model and Normalization
-
-Given a stratified set of generators (cells with assigned dimensions), the free ∞-category is constructed as well-formed terms modulo provable equations.
-
-A key feature formalized here is:
-
-> A deterministic normalization algorithm that computes normal forms of terms;  
-> two terms are equal in the free model **iff** their normal forms coincide.
-
-Normal forms have a canonical shape built from iterated identities and boundary operators applied to primitive generators.
-
-This yields:
-
-- decidable equality of ground terms
-- rewriting-based automation
-- a constructive basis for mechanized higher-categorical reasoning
-
----
-
-## Strong vs. Weak Interpretations
-
-The same equational syntax supports two semantic readings:
-
-- **Strong reading:** equations are strict identities, yielding strict ω-categories.
-- **Weak reading:** equations are interpreted as equivalences witnessed by higher cells (e.g., homotopies relative to boundary).
-
-This duality allows one to derive symbolic equations in the strict mode and interpret them homotopically in the weak mode without changing the syntax.
-
----
-
-
-
-
-## Research Context
-
-This repository is intended for:
-
-- researchers in higher category theory
-- homotopy type theory and ∞-categories
-- formalization of algebraic and higher-categorical structures
-- constructive and mechanized reasoning about higher-dimensional algebra
-
-It provides an experimental bridge between:
-
-- symbolic equational reasoning, and
-- homotopical semantics of higher categories
-
----
-
-## Future Directions
-
-Possible extensions include:
-
-- mechanizing the weak (homotopical) interpretation
-- integrating with cubical type theory
-- automation tactics for rewriting in higher categories
-- connections to strictification and coherence theorems
-- decision procedures beyond the free model (where undecidability appears)
-
----
-
-## Reference
-
-This work accompanies the preprint:
-
-> **Equational Reasoning in ∞-Categories**  
-> Anonymous authors
-
----
-
-## Author of Agda Code
-
-**Jack Widman**  
-PhD in Mathematics — Topology, Type Theory, and Higher Categories  
+# Equational Reasoning in ∞-Categories: Rocq formalization
+
+A machine-checked development of the equational theory EqCat∞ for strict
+∞-categories, accompanying the paper *Equational Reasoning in ∞-Categories*.
+
+- 22 Rocq files, 9,046 lines, 576 proved statements.
+- No axioms and no admitted proofs. The only parameters are the generators,
+  their dimensions, and a decidable equality on them.
+- Builds with Coq 8.15 in about one minute.
+
+Browsable proofs: <https://drjackwidman.github.io/equational_reasoning/rocq3/html/toc.html>
+
+## Build
+
+```
+cd rocq3
+make          # compile everything
+make audit    # search for admitted proofs; prints "no admits"
+make html     # regenerate the browsable proof pages in rocq3/html/
+```
+
+## What is proved
+
+| Result | Statement | File |
+|---|---|---|
+| The theory: terms, well-formedness `wf`, provable equality `==` | definitions | `Syntax.v`, `Axioms.v` |
+| Dimension is unique and preserved by provable equality | `wf_dim_sound`, `eq_cat_dim` | `Meta.v` |
+| Distinct normal forms are not provably equal | `toTerm_inj` | `Model.v` |
+| The normalizer is total, sound and complete | `normalize_total`, `normalize_complete` | `Decidable.v` |
+| Equality in the free model is decidable (an executable procedure) | `free_cell_decidable` | `Decidable.v` |
+| Tactics `eqcat_wf`, `eqcat_decide`, `eqcat_refute` | `wfb_sound`, `check_eq_sound`, `check_neq_sound` | `Reflect.v` |
+| Composition of two normal forms | `lemma_4_4`, `nf_compose` | `Derived.v` |
+| Models are exactly the strict ω-categories | `adequacy` | `Strict.v` |
+| Soundness in every model; universal property of the free model | `soundness`, `free_model_universal` | `Universal.v` |
+| Functors, natural transformations, inverses | `IsFunctor`, `IsNatTrans`, `inv_involutive` | `Functor.v`, `Inverse.v` |
+| Reductions from the word problem and the triviality problem for monoids to validity of equations | `word_problem_reduces`, `triviality_reduces` | `WordProblem.v` |
+| The Eckmann–Hilton argument | `EH_main`, `eckmann_hilton_vertical_commutes` | `EckmannHilton.v` |
+| The rewriting rules (R1)–(R24) are not confluent as written | `rules_not_confluent` | `Rewriting.v` |
+| No generator-symmetric rewriting system decides equality on the Eckmann–Hilton signature | `no_uniform_rewriting` | `NoGo.v` |
+| Soundness of the rules (R1)–(R24): 21 outright, 3 given cancellation of 1-cells | `rule_sound`, `rule_sound_cancel` | `RuleSound.v` |
+
+Scope. Decidability is for the free model on generators that have a
+dimension and no declared boundary. The undecidability of the monoid
+problems is a cited theorem; the reductions are what is proved here.
+Cancellation of 1-cells is a hypothesis of `rule_sound_cancel` and is not
+proved.
+
+## Use it on your own generators
+
+```coq
+From EqCat Require Import Syntax Adequacy.
+
+Module MyGen <: GEN.
+  Inductive G := a | b | h | phi.
+  Definition Generator := G.
+  Definition gen_dim (g : G) : nat :=
+    match g with a => 0 | b => 0 | h => 1 | phi => 2 end.
+  Definition Generator_eq_dec : forall g1 g2 : Generator, {g1 = g2} + {g1 <> g2}.
+  Proof. decide equality. Defined.
+End MyGen.
+
+Module M := AdequacyF MyGen.
+Import M.
+Notation h   := (gen MyGen.h).
+Notation phi := (gen MyGen.phi).
+
+Example wf1  : wf (comp 1 phi (id (src phi))) 2.   Proof. eqcat_wf.     Qed.
+Example eq1  : comp 1 phi (id (src phi)) == phi.   Proof. eqcat_decide. Qed.
+Example neq1 : ~ (src h == tgt h).                 Proof. eqcat_refute. Qed.
+```
+
+Convention: `comp k a b` is `a ∘_k b`. It is well-formed at dimension `n`
+when `src^(n-k) a == tgt^(n-k) b` is provable.
+
+`rocq3/Examples.v` has 31 worked goals.
+
+## Layout
+
+- `rocq3/` — the current development. Start here.
+- `rocq2/revisions/` — the June 2026 version: the first complete proof of
+  decidability. Superseded by `rocq3/`.
+- `rocq/` — the first attempt. Kept for history.
+- `code/EqOmega/` — an early Cubical Agda version. `FreeKernel.agda`
+  type-checks. `StrictAdequacy.agda` is unfinished; `rocq3/Strict.v`
+  replaces it.
+
+## Author of the formalization
+
+**Jack Widman**
+PhD in Mathematics — Topology, Type Theory, and Higher Categories
 Research Fellow, Ben-Gurion University, Department of Computer Science

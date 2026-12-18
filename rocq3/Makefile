@@ -1,5 +1,5 @@
 # Build the EqCat development (Coq 8.15).
-FILES = Syntax Axioms Meta NormalForm Model FreeModel Decidable Reflect Adequacy Examples Presented EckmannHilton Derived Functor Inverse ModelLemmas Strict Universal WordProblem
+FILES = Syntax Axioms Meta NormalForm Model FreeModel Decidable Reflect Adequacy Examples Presented EckmannHilton Derived Functor Inverse ModelLemmas Strict Universal WordProblem Rewriting NoGo RuleSound
 all: $(FILES:=.vo)
 %.vo: %.v
 	coqc -q -R . EqCat $<
@@ -14,6 +14,9 @@ Adequacy.vo: Reflect.vo
 Examples.vo: Adequacy.vo
 Presented.vo: Syntax.vo
 EckmannHilton.vo: Presented.vo
+Rewriting.vo: Presented.vo
+NoGo.vo: EckmannHilton.vo Rewriting.vo
+RuleSound.vo: Rewriting.vo
 Derived.vo: Reflect.vo
 Functor.vo: Adequacy.vo
 Inverse.vo: Functor.vo
