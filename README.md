@@ -76,16 +76,16 @@ when `src^(n-k) a == tgt^(n-k) b` is provable.
 
 ## Layout
 
-- `rocq3/` — the current development. Start here.
-- `rocq2/revisions/` — the June 2026 version: the first complete proof of
+- `rocq3/`: the current development. Start here.
+- `rocq2/revisions/`: the June 2026 version: the first complete proof of
   decidability. Superseded by `rocq3/`.
-- `rocq/` — the first attempt. Kept for history.
-- `code/EqOmega/` — an early Cubical Agda version. `FreeKernel.agda`
+- `rocq/`: the first attempt. Kept for history.
+- `code/EqOmega/`: an early Cubical Agda version. `FreeKernel.agda`
   type-checks. `StrictAdequacy.agda` is unfinished; `rocq3/Strict.v`
   replaces it.
 
 ## Author of the formalization
 
 **Jack Widman**
-PhD in Mathematics — Topology, Type Theory, and Higher Categories
+PhD in Mathematics (Topology, Type Theory, and Higher Categories)
 Research Fellow, Ben-Gurion University, Department of Computer Science
